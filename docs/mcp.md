@@ -331,6 +331,8 @@ If the server needs to tell the agents apart, create a separate `MCPServerStream
 
 For every tool call, the MCP server must validate the credential and check whether the caller can use the tool on the requested resource. The client can supply any agent name in `_meta` through `tool_meta_resolver`. Use that unsigned label for logging and never grant access based on it.
 
+If the agent identity is missing on the run context, the resolver falls back to `unknown`, and if that identity never reaches the auth flow, the request still goes out with the default token, so the server receives the wrong credential with no error. When copying an example, pass the auth type that matches your installed `mcp` major version: `httpx.Auth` for `mcp` 1.x, `httpx2.Auth` for `mcp` 2.x.
+
 ### MCP tool outputs: text, images, and other content
 
 When an MCP result uses its content blocks, the SDK forwards text content as text output and maps image content to image-type entries in the tool output. For other MCP content block types, including audio and resource blocks, the SDK forwards a text output whose value is the block's valid JSON serialization. Responses that contain multiple content blocks are forwarded as a list of output items. If `use_structured_content=True` selects a non-empty, non-error `structuredContent` payload, that structured payload takes precedence over these content blocks. Missing or empty structured content falls back to the content blocks.
